@@ -1,0 +1,50 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: pallets/flask
+- Local repo: /tmp/bugbash_feature-flask-iso8601_datetime_serialization-data_handling-ff9b8694_claude-sonnet-4.6_zl47l3w_/repo  (read & edit files here)
+- Docker container: bugbash-18d636cf  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Datetime values in JSON responses changed format after upgrade
+
+I just upgraded Flask to the latest version and noticed that my API endpoints are returning datetime values in a completely different format than before. 
+
+Previously, when I returned a response containing a Python `datetime` object through `jsonify` or by returning a dict from a view, the dates would come back in the standard HTTP date format like `Sun, 11 Mar 1973 06:30:45 GMT`. Now they're coming back as something like `1973-03-11T06:30:45` instead.
+
+This is breaking a bunch of my downstream services that parse the date strings from my Flask API. They all expect the RFC 822/HTTP date format and are choking on the new format. I had to scramble to add fallback date parsing everywhere.
+
+Weirdly, it seems like only full datetime values are affected — plain date objects still seem to serialize the old way. Not sure why there would be a difference.
+
+I'm running Python 3.12 on Ubuntu. I wonder if this could be a werkzeug version incompatibility? Or maybe some dependency changed how dates get converted? I haven't changed any of my own code, just did a pip upgrade.
+
+This feels like it should have been mentioned in the changelog if it was intentional. The old HTTP date format was really convenient for HTTP header compatibility. Is this a deliberate change or a regression?
+
+## Setup (if needed)
+```bash
+docker exec bugbash-18d636cf bash -c "cd /repo && pip install -e '.[dev]'"
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-flask-iso8601_datetime_serialization-data_handling-ff9b8694_claude-sonnet-4.6_zl47l3w_/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-18d636cf bash -c "cd /repo && python3 -m pytest tests/test_json.py::test_jsonify_aware_datetimes[tz0] tests/test_json.py::test_jsonify_aware_datetimes[tz1] tests/test_json.py::test_jsonify_aware_datetimes[tz2] tests/test_json.py::test_jsonify_datetime[value0] tests/test_json.py::test_tojson_filter -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-flask-iso8601_datetime_serialization-data_handling-ff9b8694_claude-sonnet-4.6_zl47l3w_/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-flask-iso8601_datetime_serialization-data_handling-ff9b8694_claude-sonnet-4.6_zl47l3w_/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-18d636cf bash -c "cd /repo && python3 -m pytest tests/test_json.py::test_jsonify_aware_datetimes[tz0] tests/test_json.py::test_jsonify_aware_datetimes[tz1] tests/test_json.py::test_jsonify_aware_datetimes[tz2] tests/test_json.py::test_jsonify_datetime[value0] tests/test_json.py::test_tojson_filter -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-flask-iso8601_datetime_serialization-data_handling-ff9b8694_claude-sonnet-4.6_zl47l3w_/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
