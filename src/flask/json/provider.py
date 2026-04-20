@@ -107,10 +107,7 @@ class JSONProvider:
 
 
 def _default(o: t.Any) -> t.Any:
-    if isinstance(o, datetime):
-        return o.isoformat()
-
-    if isinstance(o, date):
+    if isinstance(o, (date, datetime)):
         return http_date(o)
 
     if isinstance(o, (decimal.Decimal, uuid.UUID)):
